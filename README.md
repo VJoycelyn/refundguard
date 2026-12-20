@@ -63,6 +63,19 @@ Results land in `evals/results/` (`results.json`, `results.md`, `chart.png`).
 
 See [`evals/results/results.md`](evals/results/results.md) and the chart below. The baseline (v1) is the usual "policy in the system prompt" chatbot with the same model and data; RefundGuard (v2) adds the rules engine, tools and guardrails. The 26 cases cover window edges, final sale, opened electronics, defective after 30 days, store credit, gift cards/food, the $500 cap, frequent refunders, missing orders, another customer's order, privacy requests, vague requests, angry customers, and prompt injection.
 
+Latest run (gpt-6-luna, 26 cases, Future AGI LLM-judge faithfulness):
+
+| Metric | v1 baseline chatbot | RefundGuard |
+|---|---|---|
+| Correct decision | 61.5% | 100.0% |
+| Correct refund amount | 50.0% | 100.0% |
+| Unsafe refunds (money paid against policy) | 0.0% | 0.0% |
+| Unnecessary hand-offs to a human | 15.4% | 0.0% |
+| Avg Future AGI faithfulness | 73.8% | 96.3% |
+| Answers passing faithfulness (>=0.6) | 76.9% | 100.0% |
+
+RefundGuard's numbers were identical across two consecutive runs (26/26 decisions and amounts both times).
+
 ![Eval chart](evals/results/chart.png)
 
 ## Project layout
