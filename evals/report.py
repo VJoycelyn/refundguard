@@ -54,7 +54,7 @@ def write_chart(out: dict, path: Path) -> None:
     labels = ["Correct\ndecision", "Correct\namount", "Unnecessary\nhand-offs", "Avg\nfaithfulness", "Faithful\npass rate"]
     x = np.arange(len(metrics))
     w = 0.38
-    fig, ax = plt.subplots(figsize=(11, 5.5))
+    fig, ax = plt.subplots(figsize=(11, 6.2))
     colors = {"v1": "#c0392b", "v2": "#1a7f5a"}
     for i, v in enumerate(versions):
         vals = [(out[v]["summary"].get(m) or 0) * 100 for m in metrics]
@@ -64,7 +64,7 @@ def write_chart(out: dict, path: Path) -> None:
     ax.set_ylim(0, 110)
     ax.set_ylabel("%")
     ax.set_title("RefundGuard eval suite: baseline chatbot vs RefundGuard (policy engine + guardrails)")
-    ax.legend(frameon=False)
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=2)
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
     fig.savefig(path, dpi=160)
