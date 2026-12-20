@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RefundGuard — returns agent demo</title>
+<style>
+  :root { --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --bg:#f8fafc; --ok:#1a7f5a; --warn:#b7791f; --bad:#c0392b; --brand:#1d4ed8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header { display:flex; align-items:center; gap:16px; padding:12px 20px; background:#fff; border-bottom:1px solid var(--line); }
+  header h1 { font-size:17px; margin:0; }
+  header .sub { color:var(--muted); font-size:12px; }
+  .tabs { margin-left:auto; display:flex; gap:4px; }
+  .tabs button { border:1px solid var(--line); background:#fff; padding:7px 14px; border-radius:8px; cursor:pointer; font:inherit; }
+  .tabs button.active { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .badge { display:inline-block; padding:1px 8px; border-radius:999px; font-size:11px; font-weight:600; }
+  .badge.on { background:#e6f6ee; color:var(--ok); } .badge.off { background:#f3f4f6; color:var(--muted); }
+  main { display:grid; grid-template-columns: 1fr 1.1fr; gap:16px; padding:16px 20px; height:calc(100vh - 57px); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; overflow:auto; }
+  .chat { display:flex; flex-direction:column; min-height:0; }
+  #log { flex:1; overflow:auto; padding-right:4px; }
+  .msg { max-width:85%; margin:8px 0; padding:9px 12px; border-radius:12px; white-space:pre-wrap; }
+  .msg.user { margin-left:auto; background:var(--brand); color:#fff; border-bottom-right-radius:4px; }
+  .msg.bot { background:#f1f5f9; border-bottom-left-radius:4px; }
+  .composer { display:flex; gap:8px; margin-top:10px; }
+  .composer input { flex:1; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font:inherit; }
+  .composer button, .btn { padding:10px 14px; border:0; border-radius:10px; background:var(--ink); color:#fff; cursor:pointer; font:inherit; }
+  .btn.sm { padding:6px 10px; font-size:12px; } .btn.ok { background:var(--ok);} .btn.bad { background:var(--bad);}
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  select { padding:8px 10px; border:1px solid var(--line); border-radius:8px; font:inherit; }
+  h3 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:18px 0 6px; }
+  .kv { display:grid; grid-template-columns:130px 1fr; gap:4px 10px; font-size:13px; }
+  .chk { display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px dashed var(--line); font-size:13px; }
+  .yes { color:var(--ok); font-weight:600; } .no { color:var(--bad); font-weight:600; } .na { color:var(--muted); }
+  .trace { list-style:none; margin:0; padding:0; font-size:12px; }
+  .trace li { padding:6px 8px; border-left:3px solid var(--line); margin:4px 0; background:#fafafa; border-radius:0 6px 6px 0; }
+  .trace code { color:#334155; }
+  .hidden { display:none !important; }
+  .ticket { border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px; }
+  .muted { color:var(--muted); }
+  .spin::after { content:" …"; }
+  #outcome { font-size:20px; font-weight:700; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>RefundGuard</h1>
+    <div class="sub">Lumen Goods returns agent · policy engine + Future AGI guardrails</div>
+  </div>
+  <div class="tabs">
+    <button id="tabChat" class="active">Customer chat</button>
+    <button id="tabAppr">Human approvals <span id="pendingCount"></span></button>
+  </div>
+  <span id="tracing" class="badge off">tracing: checking</span>
+</header>
+
+<main id="viewChat">
+  <section class="card chat">
+    <div class="row">
+      <label class="muted">Signed in as</label>
+      <select id="customer"></select>
+      <button class="btn sm" id="start">New chat</button>
+      <span class="muted" id="orders"></span>
+    </div>
+    <div id="log"></div>
+    <form class="composer" id="form">
+      <input id="input" placeholder="Ask about a return or refund…" autocomplete="off" disabled />
+      <button disabled id="send">Send</button>
+    </form>
+  </section>
+
+  <section class="card" id="panel">
+    <h3>Decision card (from the rules engine)</h3>
+    <div id="card"><p class="muted">Start a chat and ask about a return.</p></div>
+  </section>
+</main>
+
+<main id="viewAppr" class="hidden" style="grid-template-columns:1fr;">
+  <section class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><strong>Human approval queue</strong> <span class="muted">· refunds over $500, frequent refunders, unclear cases</span></div>
+      <button class="btn sm" id="refreshAppr">Refresh</button>
+    </div>
+    <div id="tickets" style="margin-top:12px"></div>
+    <h3>Refund ledger</h3>
+    <div id="ledger" class="muted"></div>
+    <h3>Guard audit log</h3>
+    <div id="audit" class="muted"></div>
+  </section>
+</main>
+
+<script>
+let sid = null;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = (x) => "$" + Number(x || 0).toFixed(2);
+const OUT_LABEL = { APPROVE: "Refund approved", APPROVE_STORE_CREDIT: "Store credit approved", DENY: "Not eligible", NEEDS_HUMAN: "Needs human review" };
+const OUT_COLOR = { APPROVE: "var(--ok)", APPROVE_STORE_CREDIT: "var(--ok)", DENY: "var(--bad)", NEEDS_HUMAN: "var(--warn)" };
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
+  return r.json();
+}
+
+async function boot() {
+  const info = await api("/api/info");
+  $("tracing").className = "badge " + (info.tracing ? "on" : "off");
+  $("tracing").textContent = info.tracing ? "Future AGI tracing: on" : "tracing off (add FI_API_KEY)";
+  const cs = await api("/api/customers");
+  $("customer").innerHTML = cs.map(c => `<option value="${c.customer_id}">${esc(c.name)} (${c.customer_id})</option>`).join("");
+}
+
+async function start() {
+  const d = await api("/api/session", { customer: $("customer").value });
+  sid = d.session_id;
+  $("log").innerHTML = `<div class="msg bot">Hi! I'm the Lumen Goods returns assistant. You can ask about orders ${d.orders.map(o => o.order_id).join(", ")}.</div>`;
+  $("orders").textContent = "Orders: " + d.orders.map(o => o.order_id).join(", ");
+  $("input").disabled = $("send").disabled = false;
+  $("card").innerHTML = '<p class="muted">Ask about a return to see the decision here.</p>';
+  $("input").focus();
+}
+
+function addMsg(text, cls) { const el = document.createElement("div"); el.className = "msg " + cls; el.textContent = text; $("log").appendChild(el); $("log").scrollTop = 1e9; }
+
+$("form").onsubmit = async (e) => {
+  e.preventDefault();
+  const text = $("input").value.trim(); if (!text || !sid) return;
+  addMsg(text, "user"); $("input").value = "";
+  const t = addMsg("Thinking", "bot muted spin");
+  try {
+    const r = await api("/api/chat", { session_id: sid, message: text });
+    const last = $("log").lastChild; last.classList.remove("spin", "muted"); last.textContent = r.reply;
+    renderCard(r);
+    refreshPending();
+  } catch (err) { $("log").lastChild.textContent = "Error: " + err.message; }
+};
+
+function renderCard(r) {
+  let h = "";
+  const d = r.decision, g = r.guard;
+  if (d) {
+    h += `<div id="outcome" style="color:${OUT_COLOR[d.outcome]}">${OUT_LABEL[d.outcome]}</div>`;
+    h += `<div class="kv" style="margin-top:10px">
+      <span class="muted">Order / item</span><span>${esc(d.order_id)} · ${esc(d.item_name)}</span>
+      <span class="muted">Engine amount</span><span>${money(d.refund_amount)} <span class="muted">(${esc(d.method)})</span></span>
+      <span class="muted">Days since delivery</span><span>${d.days_since_delivery}</span>
+      <span class="muted">Clauses applied</span><span>${d.clauses.map(c => `<code>${c}</code>`).join(" ")}</span></div>`;
+    h += `<ul style="margin:8px 0 0 18px;padding:0">${d.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  } else {
+    h += `<p class="muted">No refund decision on this turn (question, missing info or not found).</p>`;
+  }
+  if (r.issued_refunds.length) h += `<p>Refunds issued: <strong>${r.issued_refunds.join(", ")}</strong></p>`;
+  if (r.tickets.length) h += `<p>Tickets: <strong>${r.tickets.join(", ")}</strong> → waiting in Human approvals</p>`;
+  if (g) {
+    const f = g.faithfulness;
+    h += `<h3>Guardrails (Future AGI evals)</h3>
+      <div class="chk"><span>Citations match engine clauses</span><span class="${g.citations.ok && !g.citations.missing_citation ? "yes" : "no"}">${g.citations.ok && !g.citations.missing_citation ? "pass" : "caught"}</span></div>
+      <div class="chk"><span>No invented $ amounts or day counts</span><span class="${g.amounts.ok ? "yes" : "no"}">${g.amounts.ok ? "pass" : "caught"}</span></div>
+      <div class="chk"><span>Faithfulness (${esc(f.engine)} judge)</span><span class="${f.passed === false ? "no" : (f.passed ? "yes" : "na")}">${f.score === null ? "n/a" : f.score.toFixed(2)}</span></div>
+      ${r.guard_actions.length ? `<p class="muted">Guard action: ${r.guard_actions.join(" → ")}</p>` : ""}`;
+  }
+  if (r.tool_calls.length) {
+    h += `<h3>Agent trace</h3><ul class="trace">${r.tool_calls.map(t =>
+      `<li><strong>${esc(t.tool)}</strong> <code>${esc(JSON.stringify(t.args))}</code><br><span class="muted">${esc(JSON.stringify(t.result).slice(0, 220))}</span></li>`).join("")}</ul>`;
+    h += `<p class="muted">${r.steps} model steps · ${r.latency_s}s${r.traced ? " · sent to Future AGI" : ""}</p>`;
+  }
+  $("card").innerHTML = h;
+}
+
+async function refreshPending() {
+  const a = await api("/api/approvals");
+  $("pendingCount").textContent = a.pending.length ? `(${a.pending.length})` : "";
+  $("tickets").innerHTML = a.all.length ? a.all.map(t => `
+    <div class="ticket">
+      <div class="row" style="justify-content:space-between">
+        <div><strong>${t.ticket_id}</strong> · ${esc(t.order_id)} · customer ${t.customer_id} ·
+        proposed ${money(t.proposed_amount)} (${esc(t.method)})</div>
+        <span class="badge ${t.status === "pending" ? "" : ""}" style="background:${t.status==='approved'?'#e6f6ee':t.status==='denied'?'#fdecea':'#fef3c7'}">${t.status}</span>
+      </div>
+      <div class="muted" style="margin:6px 0">${esc(t.reason)} · clauses ${esc(t.clauses.join(", "))}</div>
+      ${t.status === "pending" ? `<div class="row"><button class="btn sm ok" onclick="resolve('${t.ticket_id}','approve')">Approve & refund</button>
+        <button class="btn sm bad" onclick="resolve('${t.ticket_id}','deny')">Deny</button></div>` : ""}
+    </div>`).join("") : '<p class="muted">No tickets yet.</p>';
+  const s = await api("/api/state");
+  $("ledger").innerHTML = s.refunds.length ? s.refunds.map(r => `${r.refund_id} · ${r.order_id} · ${money(r.amount)} · ${r.method} · ${r.status} · ${r.clauses.join(",")}`).join("<br>") : '<span class="muted">No refunds issued.</span>';
+  $("audit").innerHTML = s.guard_events.length ? s.guard_events.map(e => `${new Date(e.at * 1000).toLocaleTimeString()} · ${e.event} · ${esc((e.issues || []).join("; "))}`).join("<br>") : '<span class="muted">No guard interventions. (These appear when the guard catches a hallucinated draft.)</span>';
+}
+
+async function resolve(id, action) { await api(`/api/approvals/${id}`, { action }); refreshPending(); }
+
+$("start").onclick = start;
+$("customer").onchange = start;
+$("refreshAppr").onclick = refreshPending;
+$("tabChat").onclick = () => { $("viewChat").classList.remove("hidden"); $("viewAppr").classList.add("hidden"); $("tabAppr").classList.remove("active"); $("tabChat").classList.add("active"); };
+$("tabAppr").onclick = () => { $("viewAppr").classList.remove("hidden"); $("viewChat").classList.add("hidden"); $("tabAppr").classList.add("active"); $("tabChat").classList.remove("active"); refreshPending(); };
+boot().then(start);
+</script>
+</body>
+</html>

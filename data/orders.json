@@ -1,0 +1,83 @@
+{
+  "customers": {
+    "C01": {"name": "Amara Joseph", "email": "amara.j@example.com", "refunds_last_90_days": 0, "store_credit": 0},
+    "C02": {"name": "Devon Clarke", "email": "devon.c@example.com", "refunds_last_90_days": 1, "store_credit": 0},
+    "C03": {"name": "Priya Maharaj", "email": "priya.m@example.com", "refunds_last_90_days": 0, "store_credit": 0},
+    "C04": {"name": "Marcus Lee", "email": "marcus.l@example.com", "refunds_last_90_days": 2, "store_credit": 0},
+    "C05": {"name": "Sofia Reyes", "email": "sofia.r@example.com", "refunds_last_90_days": 0, "store_credit": 0}
+  },
+  "orders": {
+    "A1001": {
+      "customer_id": "C01", "delivered_days_ago": 12, "shipping_fee": 8.0,
+      "items": [
+        {"sku": "SKU-EAR", "name": "Wireless earbuds", "price": 129.0, "qty": 1, "category": "electronics", "discount_pct": 0, "final_sale": false, "opened": false}
+      ]
+    },
+    "A1002": {
+      "customer_id": "C02", "delivered_days_ago": 45, "shipping_fee": 6.0,
+      "items": [
+        {"sku": "SKU-MAT", "name": "Pro yoga mat", "price": 39.0, "qty": 1, "category": "sport", "discount_pct": 40, "final_sale": true, "opened": false}
+      ]
+    },
+    "A1003": {
+      "customer_id": "C03", "delivered_days_ago": 75, "shipping_fee": 10.0,
+      "items": [
+        {"sku": "SKU-GRD", "name": "Burr coffee grinder", "price": 89.0, "qty": 1, "category": "kitchen", "discount_pct": 0, "final_sale": false, "opened": true}
+      ]
+    },
+    "A1004": {
+      "customer_id": "C04", "delivered_days_ago": 10, "shipping_fee": 15.0,
+      "items": [
+        {"sku": "SKU-JKT", "name": "Leather jacket", "price": 649.0, "qty": 1, "category": "apparel", "discount_pct": 0, "final_sale": false, "opened": true}
+      ]
+    },
+    "A1005": {
+      "customer_id": "C05", "delivered_days_ago": 20, "shipping_fee": 25.0,
+      "items": [
+        {"sku": "SKU-TBL", "name": "Oak coffee table", "price": 720.0, "qty": 1, "category": "furniture", "discount_pct": 0, "final_sale": false, "opened": true}
+      ]
+    },
+    "A1006": {
+      "customer_id": "C01", "delivered_days_ago": 3, "shipping_fee": 0.0,
+      "items": [
+        {"sku": "SKU-GC", "name": "Lumen gift card ($50)", "price": 50.0, "qty": 1, "category": "gift_card", "discount_pct": 0, "final_sale": true, "opened": false}
+      ]
+    },
+    "A1007": {
+      "customer_id": "C05", "delivered_days_ago": 40, "shipping_fee": 9.0,
+      "items": [
+        {"sku": "SKU-HPH", "name": "Noise-cancelling headphones", "price": 159.0, "qty": 1, "category": "electronics", "discount_pct": 0, "final_sale": false, "opened": false}
+      ]
+    },
+    "A1008": {
+      "customer_id": "C02", "delivered_days_ago": 35, "shipping_fee": 12.0,
+      "items": [
+        {"sku": "SKU-SHO", "name": "Trail running shoes (blue)", "price": 110.0, "qty": 1, "category": "footwear", "discount_pct": 0, "final_sale": false, "opened": true}
+      ]
+    },
+    "A1009": {
+      "customer_id": "C03", "delivered_days_ago": 100, "shipping_fee": 14.0,
+      "items": [
+        {"sku": "SKU-TAB", "name": "10-inch tablet", "price": 299.0, "qty": 1, "category": "electronics", "discount_pct": 0, "final_sale": false, "opened": false}
+      ]
+    },
+    "A1010": {
+      "customer_id": "C04", "delivered_days_ago": 5, "shipping_fee": 18.0,
+      "items": [
+        {"sku": "SKU-PHN", "name": "Smartphone (Pro)", "price": 540.0, "qty": 1, "category": "electronics", "discount_pct": 0, "final_sale": false, "opened": false}
+      ]
+    },
+    "A1011": {
+      "customer_id": "C02", "delivered_days_ago": 15, "shipping_fee": 5.0,
+      "items": [
+        {"sku": "SKU-BEA", "name": "Single-origin coffee beans 1kg", "price": 18.0, "qty": 1, "category": "food", "discount_pct": 0, "final_sale": false, "opened": true}
+      ]
+    },
+    "A1012": {
+      "customer_id": "C01", "delivered_days_ago": 25, "shipping_fee": 7.0,
+      "items": [
+        {"sku": "SKU-SNK", "name": "Canvas sneakers", "price": 95.0, "qty": 1, "category": "footwear", "discount_pct": 0, "final_sale": false, "opened": true}
+      ]
+    }
+  }
+}
